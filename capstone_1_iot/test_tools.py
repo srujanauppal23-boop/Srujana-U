@@ -92,3 +92,11 @@ def test_malformed_json_quarantine_and_custom_tool(tmp_path: Path):
     assert summary["ok"] is True
     assert summary["total_quarantined"] >= 1
     assert summary["reasons"]["malformed_json"] == 1
+
+    # Completely invalid JSON with zero recoverable objects must still return ok=True and quarantine safely
+    (data_dir / "garbage.json").write_text("{{{not valid json at all", encoding="utf-8")
+    g_res = read_telemetry(tmp_path, "data/garbage.json")
+    assert g_res["ok"] is True
+    assert g_res["records"] == []
+    assert g_res["quarantined"][0]["reason"] == "malformed_json"
+    assert (tmp_path / "quarantine" / "garbage_quarantine.json").exists()

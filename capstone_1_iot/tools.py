@@ -59,7 +59,7 @@ def read_telemetry(workdir: Path, filepath: str) -> dict:
                 "hints": hints
             }
 
-        raw_text = target.read_text(encoding="utf-8")
+        raw_text = target.read_text(encoding="utf-8-sig", errors="replace")
         malformed_quarantine: list[dict] = []
         try:
             raw = json.loads(raw_text)
